@@ -1,0 +1,3 @@
+-keep class org.huxerui.lib.systemcontacts.SystemContactsModule$AppFactory { public <init>(); }
+-keep class org.huxerui.lib.systemcontacts.SystemContactsModule$WindowFactory { public <init>(); }
+-keep class org.huxerui.lib.systemcontacts.ContactPickerActivity { *; }

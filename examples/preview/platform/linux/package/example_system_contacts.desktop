@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=SystemContacts Preview
+Exec=example_system_contacts
+Icon=example_system_contacts
+Categories=Utility;
+Terminal=false

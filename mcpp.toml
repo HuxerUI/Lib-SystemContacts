@@ -1,0 +1,63 @@
+[package]
+name     = "SystemContacts"
+version  = "0.1.0"
+standard = "c++23"
+
+# The library's public identity. huxerui.rules derives the resource namespace from it the way the CMake
+# declaration does, so both declarations project the same library. `name`, `id`, and `namespace` are the
+# identity `huxerui platform add` gives to the platform packages it writes.
+[package.metadata.huxerui]
+library   = "HuxerUI::SystemContacts"
+resources = "resources"
+name      = "SystemContacts"
+id        = "org.huxerui.lib.systemcontacts"
+namespace = "huxerui::systemcontacts"
+# Maintain the explicit hand-verified module export list in modules/SystemContacts.cppm.
+cpp_modules_gen = false
+
+[dependencies]
+huxerui.huxerui = "0.7.0"
+
+[targets.huxerui_systemcontacts]
+kind = "lib"
+
+# The module an mcpp consumer imports; a CMake consumer includes the headers.
+[lib]
+path = "modules/SystemContacts.cppm"
+
+[build]
+# huxerui.rules selects the sources and transforms composables.
+sources      = []
+include_dirs = ["include"]
+
+[target.'cfg(env = "android")'.build]
+sources = ["platform/android/src/main/cpp/system_contacts_android.cpp"]
+
+[target.'cfg(os = "ios")'.build]
+sources = [
+    "platform/apple/src/apple_contacts_store.mm",
+    "platform/ios/src/system_contacts_ios.mm",
+]
+cxxflags = ["-fobjc-arc"]
+
+[target.'cfg(os = "ios")'.runtime]
+frameworks = ["Contacts", "ContactsUI", "Foundation", "UIKit"]
+
+[target.'cfg(os = "macos")'.build]
+sources = [
+    "platform/apple/src/apple_contacts_store.mm",
+    "platform/macos/src/system_contacts_macos.mm",
+]
+cxxflags = ["-fobjc-arc"]
+
+[target.'cfg(os = "macos")'.runtime]
+frameworks = ["Contacts", "Foundation"]
+
+[target.'cfg(os = "emscripten")'.build]
+sources = ["platform/web/src/system_contacts_web.cpp"]
+
+[target.'cfg(os = "windows")'.build]
+sources = ["platform/windows/src/system_contacts_windows.cpp"]
+
+[target.'cfg(all(os = "linux", not(env = "android")))'.build]
+sources = ["platform/linux/src/system_contacts_linux.cpp"]
