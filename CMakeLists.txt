@@ -11,9 +11,6 @@ endif ()
 project(system_contacts VERSION 0.1.0 LANGUAGES NONE)
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/HuxerUIProject.cmake")
-if (HUXERUI_PROJECT_PLAN_ONLY)
-    return()
-endif ()
 
 file(GLOB_RECURSE LIBRARY_SOURCE_FILES CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
@@ -46,12 +43,12 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT ANDROID)
 endif ()
 if (IOS)
     list(APPEND LIBRARY_SOURCE_FILES
-            "${CMAKE_CURRENT_SOURCE_DIR}/platform/apple/src/apple_contacts_store.mm"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/apple_contacts_store.mm"
             "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/src/system_contacts_ios.mm"
     )
 elseif (APPLE)
     list(APPEND LIBRARY_SOURCE_FILES
-            "${CMAKE_CURRENT_SOURCE_DIR}/platform/apple/src/apple_contacts_store.mm"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/apple_contacts_store.mm"
     )
     file(GLOB_RECURSE LIBRARY_MACOS_SOURCE_FILES CONFIGURE_DEPENDS
             "${CMAKE_CURRENT_SOURCE_DIR}/platform/macos/src/*.cpp"
@@ -73,22 +70,21 @@ endif ()
 huxerui_add_library(huxerui_systemcontacts
         SOURCES
             ${LIBRARY_SOURCE_FILES}
-        RESOURCES
-            resources
-        RESOURCE_NAMESPACE
-            huxerui_systemcontacts
+        PUBLIC_INCLUDES
+            "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+            "$<INSTALL_INTERFACE:include>"
 )
 
 add_library(HuxerUI::SystemContacts ALIAS huxerui_systemcontacts)
 
+huxerui_add_resources(huxerui_systemcontacts
+        ROOT resources
+        NAMESPACE huxerui_systemcontacts
+)
+
 if (HUXERUI_LIBRARY_GRAPH_ONLY)
     return()
 endif ()
-
-target_include_directories(huxerui_systemcontacts PUBLIC
-        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-        "$<INSTALL_INTERFACE:include>"
-)
 
 target_compile_features(huxerui_systemcontacts PUBLIC cxx_std_20)
 if (TARGET HuxerUI::huxerui_static)

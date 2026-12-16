@@ -1,4 +1,4 @@
-#include "../../apple/src/apple_contacts_store.h"
+#include "../../../src/apple_contacts_store.h"
 
 #import <Contacts/Contacts.h>
 #import <ContactsUI/ContactsUI.h>

@@ -50,7 +50,7 @@ if (TARGET HuxerUI::testing)
         set_target_properties(system_contacts_apple_tests PROPERTIES OBJCXX_STANDARD 20)
         target_include_directories(system_contacts_apple_tests PRIVATE
                 "${PROJECT_SOURCE_DIR}/src"
-                "${PROJECT_SOURCE_DIR}/platform/apple/src")
+                "${PROJECT_SOURCE_DIR}/src")
         target_link_libraries(system_contacts_apple_tests PRIVATE
                 HuxerUI::SystemContacts HuxerUI::testing "-framework Foundation" "-framework Contacts")
         if (NOT IOS)

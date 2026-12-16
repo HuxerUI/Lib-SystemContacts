@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../../src/system_contacts_internal.h"
+#include "system_contacts_internal.h"
 
 #import <Contacts/Contacts.h>
 #import <Foundation/Foundation.h>

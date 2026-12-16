@@ -35,7 +35,7 @@ sources = ["platform/android/src/main/cpp/system_contacts_android.cpp"]
 
 [target.'cfg(os = "ios")'.build]
 sources = [
-    "platform/apple/src/apple_contacts_store.mm",
+    "src/apple_contacts_store.mm",
     "platform/ios/src/system_contacts_ios.mm",
 ]
 cxxflags = ["-fobjc-arc"]
@@ -45,7 +45,7 @@ frameworks = ["Contacts", "ContactsUI", "Foundation", "UIKit"]
 
 [target.'cfg(os = "macos")'.build]
 sources = [
-    "platform/apple/src/apple_contacts_store.mm",
+    "src/apple_contacts_store.mm",
     "platform/macos/src/system_contacts_macos.mm",
 ]
 cxxflags = ["-fobjc-arc"]
