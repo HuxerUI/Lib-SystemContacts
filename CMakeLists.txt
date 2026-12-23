@@ -87,11 +87,6 @@ if (HUXERUI_LIBRARY_GRAPH_ONLY)
 endif ()
 
 target_compile_features(huxerui_systemcontacts PUBLIC cxx_std_20)
-if (TARGET HuxerUI::huxerui_static)
-    target_link_libraries(huxerui_systemcontacts PUBLIC HuxerUI::huxerui_static)
-else ()
-    target_link_libraries(huxerui_systemcontacts PUBLIC HuxerUI::huxerui)
-endif ()
 
 if (APPLE)
     target_compile_options(huxerui_systemcontacts PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")

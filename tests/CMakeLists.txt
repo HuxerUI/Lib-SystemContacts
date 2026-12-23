@@ -9,11 +9,17 @@ if (NOT TARGET HuxerUI::testing)
     endif ()
 endif ()
 
+if (TARGET HuxerUI::huxerui_static)
+    set(SYSTEMCONTACTS_TEST_FRAMEWORK HuxerUI::huxerui_static)
+else ()
+    set(SYSTEMCONTACTS_TEST_FRAMEWORK HuxerUI::huxerui)
+endif ()
+
 add_executable(system_contacts_android_codec_tests android_contacts_codec.cpp)
 target_include_directories(system_contacts_android_codec_tests PRIVATE
         "${PROJECT_SOURCE_DIR}/src"
         "${PROJECT_SOURCE_DIR}/platform/android/src/main/cpp")
-target_link_libraries(system_contacts_android_codec_tests PRIVATE HuxerUI::SystemContacts)
+target_link_libraries(system_contacts_android_codec_tests PRIVATE HuxerUI::SystemContacts ${SYSTEMCONTACTS_TEST_FRAMEWORK})
 target_compile_features(system_contacts_android_codec_tests PRIVATE cxx_std_20)
 if (NOT IOS AND NOT ANDROID AND NOT EMSCRIPTEN)
     add_test(NAME system_contacts_android_codec COMMAND system_contacts_android_codec_tests)
