@@ -5,7 +5,7 @@ module;
 #include <typeinfo>
 #include <huxerui/systemcontacts.h>
 
-export module SystemContacts;
+export module huxerui.systemcontacts;
 
 export import huxerui;
 
