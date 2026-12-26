@@ -20,7 +20,7 @@ namespace = "huxerui::systemcontacts"
 cpp_modules_gen = false
 
 [dependencies]
-huxerui.huxerui = "0.9.6"
+huxerui.huxerui = "0.9.7"
 
 [targets.huxerui_systemcontacts]
 kind = "lib"
