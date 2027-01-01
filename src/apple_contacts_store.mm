@@ -1,6 +1,7 @@
 #include "apple_contacts_store.h"
 
 #include <cstring>
+#include <stop_token>
 #include <utility>
 
 namespace huxerui::systemcontacts::detail {
@@ -334,7 +335,7 @@ Task<ContactsResult<ContactPage>> QueryAppleContactsAsync(ContactQuery query) {
   const AccessScope scope = auth.Value();
 
   WorkerSequence worker;
-  co_return co_await worker.Run([query = std::move(query), scope]() -> ContactsResult<ContactPage> {
+  co_return co_await worker.Run([query = std::move(query), scope](std::stop_token) -> ContactsResult<ContactPage> {
     @autoreleasepool {
       CNContactStore* store = [[CNContactStore alloc] init];
       const bool need_filter_keys = !query.query_text.empty() ||
@@ -356,7 +357,7 @@ Task<ContactsResult<ContactPage>> QueryAppleContactsAsync(ContactQuery query) {
         request.predicate = [CNContact predicateForContactsMatchingEmailAddress:ToNSString(*query.email_filter)];
       }
 
-      std::vector<Contact> candidates;
+      __block std::vector<Contact> candidates;
       NSError* error = nil;
       const ContactFieldMask match_fields =
           need_filter_keys ? (query.fields | ContactFields::DefaultQuery) : query.fields;
@@ -416,19 +417,19 @@ Task<ContactsResult<ContactPage>> QueryAppleContactsAsync(ContactQuery query) {
   });
 }
 
-Task<ContactsResult<Contact>> GetAppleContactAsync(ContactId id, ContactFieldMask fields) {
+Task<ContactsResult<Contact>> GetAppleContactAsync(ContactId contact_id, ContactFieldMask fields) {
   auto auth = CheckAppleAuthorization();
   if (!auth.Succeeded()) {
     co_return ContactsResult<Contact>::Failure(std::move(auth).Error());
   }
 
   WorkerSequence worker;
-  co_return co_await worker.Run([id = std::move(id), fields]() -> ContactsResult<Contact> {
+  co_return co_await worker.Run([contact_id = std::move(contact_id), fields](std::stop_token) -> ContactsResult<Contact> {
     @autoreleasepool {
       CNContactStore* store = [[CNContactStore alloc] init];
       NSArray<id<CNKeyDescriptor>>* keys = BuildKeysToFetch(fields, false, fields.Has(ContactField::Thumbnail));
       NSError* error = nil;
-      CNContact* found = [store unifiedContactWithIdentifier:ToNSString(id.value) keysToFetch:keys error:&error];
+      CNContact* found = [store unifiedContactWithIdentifier:ToNSString(contact_id.value) keysToFetch:keys error:&error];
       if (!found) {
         return ContactsResult<Contact>::Failure(MapStoreError(error, fields, "Failed to fetch contact by identifier"));
       }
@@ -438,19 +439,19 @@ Task<ContactsResult<Contact>> GetAppleContactAsync(ContactId id, ContactFieldMas
   });
 }
 
-Task<ContactsResult<std::optional<ContactPhoto>>> LoadAppleThumbnailAsync(ContactId id) {
+Task<ContactsResult<std::optional<ContactPhoto>>> LoadAppleThumbnailAsync(ContactId contact_id) {
   auto auth = CheckAppleAuthorization();
   if (!auth.Succeeded()) {
     co_return ContactsResult<std::optional<ContactPhoto>>::Failure(std::move(auth).Error());
   }
 
   WorkerSequence worker;
-  co_return co_await worker.Run([id = std::move(id)]() -> ContactsResult<std::optional<ContactPhoto>> {
+  co_return co_await worker.Run([contact_id = std::move(contact_id)](std::stop_token) -> ContactsResult<std::optional<ContactPhoto>> {
     @autoreleasepool {
       CNContactStore* store = [[CNContactStore alloc] init];
       NSArray<id<CNKeyDescriptor>>* keys = @[CNContactImageDataAvailableKey, CNContactThumbnailImageDataKey];
       NSError* error = nil;
-      CNContact* found = [store unifiedContactWithIdentifier:ToNSString(id.value) keysToFetch:keys error:&error];
+      CNContact* found = [store unifiedContactWithIdentifier:ToNSString(contact_id.value) keysToFetch:keys error:&error];
       if (!found) {
         return ContactsResult<std::optional<ContactPhoto>>::Failure(
             MapStoreError(error, ContactField::Thumbnail, "Failed to fetch contact thumbnail"));
